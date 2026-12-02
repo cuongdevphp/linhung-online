@@ -10,6 +10,9 @@ const ICONS = [['vòng', '📿'], ['tràng', '📿'], ['nhang', '🪔'], ['trầ
 const imgOk = u => typeof u === 'string' && (/^https:\/\/[^\s"'<>]+$/i.test(u) || /^\/shop\/[\w./-]+$/.test(u));
 const shopeeOk = u => { try { const h = new URL(u).hostname; return new URL(u).protocol === 'https:' && (h === 'shopee.vn' || h.endsWith('.shopee.vn')); } catch { return false; } };
 const money = n => Number(n).toLocaleString('vi-VN') + '₫';
+const priceText = p => money(p.price) + (p.priceMax ? ' – ' + money(p.priceMax) : '');
+/* ảnh Shopee có bản thu nhỏ khi thêm hậu tố _tn: dùng cho lưới và hàng ảnh nhỏ để đỡ tốn dung lượng trên điện thoại */
+const small = u => /^https:\/\/cf\.shopee\.vn\/file\/[\w-]+$/.test(u) ? u + '_tn' : u;
 const compact = n => n >= 1000 ? (n / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'k' : String(n);
 const iconFor = p => (ICONS.find(([k]) => (p.category + ' ' + p.name).toLowerCase().includes(k)) || [0, '🪷'])[1];
 
@@ -23,7 +26,9 @@ function normalize(j) {
     name: String(p.name || '').slice(0, 200),
     category: String(p.category || 'Khác').slice(0, 40),
     price: Math.max(0, Number(p.price) || 0),
+    priceMax: Number(p.priceMax) > Number(p.price) ? Number(p.priceMax) : 0,
     priceBefore: Number(p.priceBefore) > Number(p.price) ? Number(p.priceBefore) : 0,
+    options: (Array.isArray(p.options) ? p.options : []).map(o => String(o).slice(0, 40)).filter(Boolean).slice(0, 30),
     sold: Math.max(0, Number(p.sold) || 0),
     rating: Math.min(5, Math.max(0, Number(p.rating) || 0)),
     isNew: !!p.isNew,
@@ -42,7 +47,7 @@ function load() {
 }
 
 const thumb = (p, cls = '') => p.images[0]
-  ? `<img class="${cls}" src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+  ? `<img class="${cls}" src="${esc(small(p.images[0]))}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
   : `<div class="sh-ph ${cls}"><span>${iconFor(p)}</span></div>`;
 const off = p => p.priceBefore ? Math.round((1 - p.price / p.priceBefore) * 100) : 0;
 const stars = r => r ? `<span class="sh-star">★ ${r.toFixed(1)}</span>` : '';
@@ -68,7 +73,7 @@ function renderGrid() {
       <div class="sh-img">${thumb(p)}${off(p) ? `<b class="sh-off">-${off(p)}%</b>` : ''}${p.isNew ? '<b class="sh-new">Mới</b>' : ''}</div>
       <div class="sh-info">
         <h3>${esc(p.name)}</h3>
-        <div class="sh-price"><b>${money(p.price)}</b>${p.priceBefore ? `<s>${money(p.priceBefore)}</s>` : ''}</div>
+        <div class="sh-price"><b>${priceText(p)}</b>${p.priceBefore ? `<s>${money(p.priceBefore)}</s>` : ''}</div>
         <div class="sh-meta">${stars(p.rating)}${p.sold ? `<span>Đã bán ${compact(p.sold)}</span>` : ''}</div>
       </div>
     </button>`).join('');
@@ -87,13 +92,14 @@ function openDetail(id) {
     <div class="sh-d">
       <div class="sh-gal">
         <div class="sh-main">${p.images.length ? `<img id="shopMainImg" src="${esc(p.images[0])}" alt="${esc(p.name)}" decoding="async" referrerpolicy="no-referrer">` : thumb(p)}${off(p) ? `<b class="sh-off">-${off(p)}%</b>` : ''}</div>
-        ${imgs.length > 1 ? `<div class="sh-thumbs">${p.images.map((u, i) => `<button type="button" class="${i ? '' : 'on'}" data-img="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>` : ''}
+        ${imgs.length > 1 ? `<div class="sh-thumbs">${p.images.map((u, i) => `<button type="button" class="${i ? '' : 'on'}" data-img="${esc(u)}"><img src="${esc(small(u))}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>` : ''}
       </div>
       <div class="sh-txt">
         <span class="sh-cat">${esc(p.category)}</span>
         <h2>${esc(p.name)}</h2>
         <div class="sh-meta big">${stars(p.rating)}${p.sold ? `<span>Đã bán ${compact(p.sold)}</span>` : ''}</div>
-        <div class="sh-price big"><b>${money(p.price)}</b>${p.priceBefore ? `<s>${money(p.priceBefore)}</s><em>Giảm ${off(p)}%</em>` : ''}</div>
+        <div class="sh-price big"><b>${priceText(p)}</b>${p.priceBefore ? `<s>${money(p.priceBefore)}</s><em>Giảm ${off(p)}%</em>` : ''}</div>
+        ${p.options.length ? `<div class="sh-opts"><span>Phân loại</span>${p.options.map(o => `<i>${esc(o)}</i>`).join('')}</div>` : ''}
         ${p.description ? `<div class="sh-desc">${esc(p.description)}</div>` : ''}
         <div class="sh-acts">
           <a class="sh-buy" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">🛒 Đặt mua trên Shopee</a>

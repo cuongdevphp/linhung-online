@@ -3,3 +3,6 @@ data/
 *.log
 # nhạc chùa: đoạn lặp 30 giây, chỉ giữ ở máy, không đưa lên git và không phục vụ cho người chơi (đang tắt để tiết kiệm băng thông).
 media-src/
+# file Excel xuất từ Kênh Người Bán Shopee (có tồn kho, mã phân loại): chỉ dùng ở máy để tạo public/shop/products.json
+shopee-export/
+*.xlsx

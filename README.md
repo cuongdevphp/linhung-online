@@ -67,6 +67,20 @@ Mở nhiều tab để thử nhiều người chơi. Thêm `?dev=1` vào địa 
 Chỉ `name`, `price`, `url` là bắt buộc. `url` phải là link shopee.vn (link khác bị thay bằng link gian hàng). Ảnh là link https
 (chuột phải vào ảnh trên Shopee → Sao chép địa chỉ hình ảnh) hoặc file đặt trong `public/shop/img/`. Không cần khởi động lại server sau khi sửa.
 Thêm `?shopdemo=1` vào địa chỉ để xem giao diện bằng dữ liệu mẫu `public/shop/demo.json`.
+Trường tuỳ chọn khác: `priceMax` (giá cao nhất khi các phân loại khác giá, hiện thành khoảng giá) và `options` (tên các phân loại, ví dụ màu).
+
+Cập nhật danh mục từ Shopee: trên máy tính vào banhang.shopee.vn → Sản phẩm → Tất cả sản phẩm → Công cụ xử lý hàng loạt →
+Cập nhật hàng loạt, tải 3 file Excel `mass_update_basic_info_*`, `mass_update_media_info_*`, `mass_update_sales_info_*`, chép vào thư mục `shopee-export/`
+(đã gitignore, đừng để trong `public/` vì mọi thứ trong đó ai cũng tải được), rồi chạy:
+
+```bash
+node scripts/shopee-xlsx-to-json.mjs          # bỏ các món hết hàng ở mọi phân loại
+node scripts/shopee-xlsx-to-json.mjs --all    # giữ cả món hết hàng
+```
+
+Script ghi đè `public/shop/products.json`: giá thấp nhất trong các phân loại còn hàng, ảnh bìa và 8 ảnh sản phẩm, nhóm theo ngành hàng Shopee
+(ví dài, ví ngắn, ví mini, ví đựng thẻ, túi xách, hộp quà), link đặt mua dạng `https://shopee.vn/product/102459819/<mã sản phẩm>`.
+File Excel không có số đã bán và điểm đánh giá nên quầy không hiện hai mục này.
 
 **Phòng nghỉ trưa** (không tính công đức): gian đầu tả vu, hành lang bên trái khi từ cổng đi lên sân trên, có 20 chiếu cói nằm đất, 5 chiếu đã có Phật tử ảo ngủ sẵn. Vào phòng bấm 😴 **Nằm nghỉ**: server xếp bạn vào chiếu trống gần nhất, bước đi hoặc bấm **Đứng dậy** để dậy. Hết chiếu thì phải chờ.
 
