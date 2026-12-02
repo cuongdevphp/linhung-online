@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ROBES, BELL, DRUM, STATUE, POND, BODHI, MO_PLAYER, POD, UP, WORK_KINDS, WORK_MERIT, NAP_ROOM, inSpot } from '/shared/layout.js';
+import { ROBES, BELL, DRUM, STATUE, POND, BODHI, MO_PLAYER, POD, UP, WORK_KINDS, WORK_MERIT, NAP_ROOM, SHOP, inSpot } from '/shared/layout.js';
 import { buildTerrain, terrainHeight } from './terrain.js';
 import { stairQuery, stairProgress, PILGRIM, PLAZA_DISCS, LOWER_PAD, STAIR_ROUTE, SUMMIT } from '/shared/stairs.js';
 import { SUMMIT_ZONES } from '/shared/summit.js';
@@ -20,6 +20,8 @@ import { M } from './materials.js';
 import { STATUE_MATS } from './statues.js';
 import { looksFor } from './avatar.js';
 import { createPreview } from './preview.js';
+import { Q, TIER, AdaptiveResolution } from './quality.js';
+import { shopUI } from './shopui.js';
 
 const $ = s => document.querySelector(s);
 const isTouch = matchMedia('(pointer:coarse)').matches;
@@ -28,7 +30,8 @@ const DEV = params.has('dev');
 
 /* Chờ phông chữ để bảng hiệu vẽ bằng canvas dùng đúng font (tối đa 2,5 giây). */
 await Promise.race([
-  Promise.all([document.fonts.load('700 40px "Playfair Display"'), document.fonts.load('600 34px "Be Vietnam Pro"')]).catch(() => { }),
+  // truyền kèm chữ có dấu để trình duyệt tải luôn phần phông tiếng Việt (Google Fonts tách theo unicode-range), nếu không "Ầ" bị vẽ rời dấu
+  Promise.all([document.fonts.load('700 40px "Playfair Display"', 'QUẦY LƯU NIỆM Đ'), document.fonts.load('600 34px "Be Vietnam Pro"', 'Ầ Ư Đ')]).catch(() => { }),
   new Promise(r => setTimeout(r, 2500))
 ]);
 
@@ -36,35 +39,44 @@ await Promise.race([
 const canvas = $('#scene');
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: Q.antialias, powerPreference: 'high-performance' });
 } catch (err) {
   $('#loading span').textContent = 'Trình duyệt hoặc thiết bị của bạn chưa bật WebGL nên chưa thể vào chùa. Hãy thử Chrome, Edge, Firefox hoặc Safari bản mới.';
   $('#loading .lotus-spin').style.animation = 'none';
   $('#join')?.remove();
   throw err;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.3 : 1.75));
+renderer.setPixelRatio(Q.maxDpr);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = Q.shadowSoft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = Q.shadowEvery <= 1;      // máy yếu: vẽ lại bản đồ bóng cách khung (xem loop)
 if (DEV) renderer.info.autoReset = false;   // đếm gộp mọi pass trong một khung hình
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xcfe0e8, 70, 380);
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 1500);
 
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.35, 0.55, 0.86);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
+/* Hậu kỳ (bloom cho đèn lồng, hào quang) chỉ bật ở mức đồ hoạ cao. Mức thấp vẽ thẳng ra màn hình: tone mapping vẫn như cũ, chỉ không có quầng sáng. */
+const composer = Q.bloom ? new EffectComposer(renderer) : null;
+const bloom = Q.bloom ? new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.35, 0.55, 0.86) : { strength: 0 };
+if (composer) {
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+}
+const adaptive = new AdaptiveResolution(renderer, dpr => {
+  renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight);
+  composer?.setPixelRatio(dpr); composer?.setSize(innerWidth, innerHeight);
+});
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x3b4a2a, 1.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 3);
 sun.castShadow = true;
-sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
-Object.assign(sun.shadow.camera, { left: -72, right: 72, top: 72, bottom: -72, near: 1, far: 300 });
+sun.shadow.mapSize.set(Q.shadowSize, Q.shadowSize);
+const SR = Q.shadowRange;
+Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 300 });
 sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04;
 scene.add(sun, sun.target);
 
@@ -90,6 +102,7 @@ function createPlayer(p) {
   const label = makeLabel(p.name); label.position.y = h.height + 0.1; h.root.add(label);
   scene.add(h.root);
   const o = Object.assign(h, { id: p.id, name: p.name, color: p.color, label, target: new THREE.Vector3(p.x, 0, p.z), targetRy: p.ry, moving: !!p.moving, sitting: !!p.sitting, lying: !!p.lying, lieT: p.lying ? 1 : 0, walk: 0, bow: 0, bubble: null, bubbleT: 0 });
+  o.casters = []; h.root.traverse(m => { if (m.isMesh && m.castShadow) o.casters.push(m); });   // để bật/tắt bóng đổ theo khoảng cách
   if (p.act) attachWork(o, p.act, p.side);               // Phật tử làm công quả (NPC trong nhà bếp, hoặc người chơi đang quét lá, lặt rau, nấu cơm)
   players.set(p.id, o);
   if (p.ride) startRide(o, p.ride);                      // vào chùa giữa lúc ai đó đang ngồi cáp treo
@@ -626,6 +639,7 @@ function doAction(type) {
   if (type !== 'rest' && myLying) setLying(false);       // đang nằm nghỉ mà làm việc khác thì đứng dậy trước
   if (type === 'meditate') return setSitting(!meditating);
   if (type === 'view' || type === 'photo') return nearSpot?.type === type ? (type === 'view' ? doView() : doPhoto()) : undefined;
+  if (type === 'shop') return nearSpot?.type === 'shop' ? (stopAuto(), shopUI.open()) : undefined;     // quầy lưu niệm: chỉ mở bảng hàng, không cần server
   if (!socket.connected) return toast('Mất kết nối, đang thử lại…');
   if (type !== 'bow' && (!nearSpot || nearSpot.type !== type)) return toast('Hãy lại gần để ' + esc(W.spots.find(s => s.type === type).text));
   if (type === 'rest') return setLying(!myLying);       // phòng nghỉ trưa: nằm xuống chiếu trống gần nhất, hoặc đứng dậy
@@ -642,7 +656,7 @@ function doAction(type) {
 const SPOT_ICON = {
   incense: '🪔', bell: '🔔', drum: '🥁', mo: '🪵', lantern: '🏮', incenseTop: '🪔',
   fortune: '🔮', meditate: '🧘', view: '🌄', photo: '📸', cable: '🚡',
-  rest: '😴', sweep: WORK_KINDS.sweep.icon, pick: WORK_KINDS.pick.icon, cook: WORK_KINDS.cook.icon
+  rest: '😴', shop: '🛍️', sweep: WORK_KINDS.sweep.icon, pick: WORK_KINDS.pick.icon, cook: WORK_KINDS.cook.icon
 };
 
 /* Hàng nút thao tác (lễ Phật, ngồi thiền, thắp nhang…) thu gọn sau nút "Thao tác", bấm vào mới mở ra; làm xong thì tự thu lại. */
@@ -660,6 +674,7 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') { e.target.blur(); closeFortune(); } return; }
   if (!joined) return;
   if (!$('#fortune').hidden) { if (e.key === 'Escape') closeFortune(); return; }       // đang mở bảng tử vi thì không điều khiển nhân vật
+  if (shopUI.isOpen()) { if (e.key === 'Escape') shopUI.back(); return; }              // đang xem quầy lưu niệm cũng vậy
   const k = e.key.toLowerCase();
   if (e.key === 'Enter') { e.preventDefault(); $('#chatInput').focus(); return; }
   keys[k] = true;
@@ -731,6 +746,7 @@ const ZONES = [
   { test: (x, z) => inSpot({ rect: NAP_ROOM }, x, z), name: 'Phòng nghỉ trưa', sub: 'Nằm chiếu nghỉ một chút, giữ yên lặng cho người đang ngủ' },
   { test: (x, z) => z <= 0 && Math.abs(x) > 30, name: 'Hành lang', sub: 'Bước chậm, nghe gió qua mái ngói' },
   { test: (x, z) => z < -64, name: 'Nhà Tổ', sub: 'Chốn tĩnh tu của chư Tăng' },
+  { test: (x, z) => Math.abs(x - SHOP.x) < 8 && z > SHOP.z - 4 && z < SHOP.z + 9, name: 'Quầy lưu niệm', sub: 'Mang chút quà lành từ chùa về cho người thương' },
   { test: (x, z) => z < -38, name: 'Sân sau', sub: 'Lùi lại sau chánh điện, nghe gió từ núi Sơn Trà' },
   { test: (x, z) => z <= 0, name: 'Sân lư hương', sub: 'Chư Tăng đang kinh hành' },
   { test: (x, z) => z < 10.5 && Math.abs(x) < 7.5, name: 'Đại bậc thang', sub: 'Mỗi bậc một lần buông bỏ' },
@@ -906,6 +922,14 @@ function update(dt, t) {
     if (o.sitting !== o.seatedPose) o.setSeated(o.sitting);
     const p = o.root.position;
     if (!o.ride) p.y += (heightAt(p.x, p.z) + (o.sitting ? seatLiftAt(p.x, p.z) : 0) - p.y) * Math.min(1, dt * 14);
+    /* người ở xa: ẩn hẳn và bỏ qua hoạt cảnh (mỗi người ~30 mesh); chỉ người gần mới đổ bóng và hiện nhãn tên */
+    const cd = o === me ? 0 : camera.position.distanceTo(p);
+    const show = cd < Q.humanDist;
+    if (o.root.visible !== show) o.root.visible = show;
+    if (!show) { o.px = p.x; o.pz = p.z; continue; }
+    const cast = cd < Q.humanShadowDist;
+    if (o.castOn !== cast) { o.castOn = cast; for (const m of o.casters) m.castShadow = cast; }
+    o.label.visible = cd < Q.labelDist || !!o.bubble;
     // nhịp chân theo tốc độ thực tế (m/s), nên đi chậm hay leo bậc thang thì chân bước chậm theo, không trượt
     const vNow = Math.hypot(p.x - (o.px ?? p.x), p.z - (o.pz ?? p.z)) / Math.max(dt, 1e-3);
     o.px = p.x; o.pz = p.z; o.vel = (o.vel ?? vNow) + (vNow - (o.vel ?? vNow)) * Math.min(1, dt * 8);
@@ -996,10 +1020,12 @@ function update(dt, t) {
 
 let frames = 0;
 function loop() {
-  const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
+  const raw = clock.getDelta(), dt = Math.min(0.05, raw), t = clock.elapsedTime;
   update(dt, t);
+  adaptive.tick(raw);
+  if (!renderer.shadowMap.autoUpdate) renderer.shadowMap.needsUpdate = frames % Q.shadowEvery === 0;
   if (DEV) renderer.info.reset();
-  composer.render();
+  if (composer) composer.render(); else renderer.render(scene, camera);
   if (++frames === 3) $('#loading').classList.add('done');
   requestAnimationFrame(loop);
 }
@@ -1007,7 +1033,7 @@ loop();
 
 function onResize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight); composer?.setSize(innerWidth, innerHeight);
 }
 addEventListener('resize', onResize);
 
@@ -1025,7 +1051,7 @@ if (DEV) {
     },
     weather(k) { weather.set(k, true); setWeatherUI(); },
     terrainHeight, heightAt, blocked, W,
-    state: () => ({ joined, sitting: meditating, work: myWork?.kind ?? null, lying: myLying, merit: $('#merit')?.textContent, pos: me && me.root.position.toArray(), zone: zoneName, players: players.size, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }),
+    state: () => ({ tier: TIER, dpr: +renderer.getPixelRatio().toFixed(2), fps: adaptive.fps && +adaptive.fps.toFixed(1), joined, sitting: meditating, work: myWork?.kind ?? null, lying: myLying, merit: $('#merit')?.textContent, pos: me && me.root.position.toArray(), zone: zoneName, players: players.size, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }),
     act(type) { doAction(type); },
     socketDrop() { socket.io.engine.close(); },          // giả lập đứt mạng: socket.io tự nối lại
     selfId: () => selfId,

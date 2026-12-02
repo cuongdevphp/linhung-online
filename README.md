@@ -40,6 +40,34 @@ Mở nhiều tab để thử nhiều người chơi. Thêm `?dev=1` vào địa 
 | Lễ Phật | Bất cứ đâu; lời khấn đổi theo nơi đứng (chánh điện, đài Quán Thế Âm) |
 | Ngồi thiền | Bất cứ đâu; trong chánh điện tự ngồi lên bồ đoàn gần nhất (trong 1,3 m) và quay mặt về bàn thờ. Mỗi lần ngồi được +1 công đức, cách nhau tối thiểu 30 giây. Người chơi khác thấy bạn đang ngồi |
 
+**Quầy lưu niệm** ở sân sau, phía sau chánh điện: đứng trước quầy bấm 🛍️ **Xem quầy lưu niệm** để mở gian hàng
+(tìm, lọc theo nhóm, sắp xếp giá, xem chi tiết, nút **Đặt mua trên Shopee**). Danh mục nằm ở `public/shop/products.json`:
+
+```json
+{
+  "shop": { "name": "Nhung Store", "url": "https://shopee.vn/nhungstore_official" },
+  "products": [
+    {
+      "id": "vong-tram-01",
+      "name": "Vòng tay trầm hương 108 hạt",
+      "category": "Vòng tay",
+      "price": 159000,
+      "priceBefore": 220000,
+      "sold": 1200,
+      "rating": 4.9,
+      "isNew": true,
+      "images": ["https://down-vn.img.susercontent.com/file/....", "/shop/img/vong-2.jpg"],
+      "description": "Mô tả, xuống dòng bằng \\n",
+      "url": "https://shopee.vn/...link-san-pham..."
+    }
+  ]
+}
+```
+
+Chỉ `name`, `price`, `url` là bắt buộc. `url` phải là link shopee.vn (link khác bị thay bằng link gian hàng). Ảnh là link https
+(chuột phải vào ảnh trên Shopee → Sao chép địa chỉ hình ảnh) hoặc file đặt trong `public/shop/img/`. Không cần khởi động lại server sau khi sửa.
+Thêm `?shopdemo=1` vào địa chỉ để xem giao diện bằng dữ liệu mẫu `public/shop/demo.json`.
+
 **Phòng nghỉ trưa** (không tính công đức): gian đầu tả vu, hành lang bên trái khi từ cổng đi lên sân trên, có 20 chiếu cói nằm đất, 5 chiếu đã có Phật tử ảo ngủ sẵn. Vào phòng bấm 😴 **Nằm nghỉ**: server xếp bạn vào chiếu trống gần nhất, bước đi hoặc bấm **Đứng dậy** để dậy. Hết chiếu thì phải chờ.
 
 **Công quả** (mỗi lần làm trọn được +10 công đức): mỗi việc kéo dài 5 đến 10 giây do server chọn ngẫu nhiên, bước đi giữa chừng hoặc bấm Dừng thì không được công đức.

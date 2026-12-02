@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { makeHuman } from './human.js';
 import { looksFor } from './avatar.js';
+import { Q } from './quality.js';
 
 /* Xem trước nhân vật ở màn hình vào chùa: nhân vật xoay chậm, chắp tay chào, đổi ngay khi chọn giới tính, màu áo hoặc gõ tên (tên quyết định kiểu tóc). */
 export function createPreview(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: Q.antialias, alpha: true });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
@@ -31,7 +32,7 @@ export function createPreview(canvas) {
   rebuild();
 
   const resize = () => {
-    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 400, dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 400, dpr = Math.min(devicePixelRatio || 1, Q.previewDpr);
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
       camera.aspect = w / h; camera.fov = w / h < 0.8 ? 30 : 26; camera.updateProjectionMatrix();

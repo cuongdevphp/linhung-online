@@ -155,6 +155,8 @@ export function startNpcs(players, io, merit) {
     if (k.side) p.side = k.side;
   }
 
+  add('Cô Nhung bán hàng', ROBE(5), L.SHOP.x - 1.2, L.SHOP.z - 0.2, 0);   // đứng sau quầy lưu niệm, quay mặt ra khách (+z)
+
   NAP_SLEEPERS.forEach(([name, robe], i) => {                         // Phật tử ngủ trưa sẵn ở phòng nghỉ (tả vu), nằm trên các chiếu NAP_NPC_MATS
     const idx = L.NAP_NPC_MATS[i], m = L.NAP_MATS[idx];
     const p = add(name, ROBE(robe), m.ax, m.az, m.ry);

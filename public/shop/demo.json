@@ -1,0 +1,14 @@
+{
+  "shop": {
+    "name": "Nhung Store (dữ liệu mẫu)",
+    "url": "https://shopee.vn/nhungstore_official"
+  },
+  "products": [
+    { "id": "mau-1", "name": "Sản phẩm mẫu 1 · Vòng tay trầm hương", "category": "Vòng tay", "price": 159000, "priceBefore": 220000, "sold": 1200, "rating": 4.9, "isNew": true, "images": [], "description": "Đây là dữ liệu mẫu để xem giao diện.\nThay bằng sản phẩm thật trong public/shop/products.json.", "url": "https://shopee.vn/nhungstore_official" },
+    { "id": "mau-2", "name": "Sản phẩm mẫu 2 · Nhang trầm không tăm", "category": "Nhang trầm", "price": 89000, "sold": 860, "rating": 4.8, "images": [], "description": "Dữ liệu mẫu.", "url": "https://shopee.vn/nhungstore_official" },
+    { "id": "mau-3", "name": "Sản phẩm mẫu 3 · Đèn hoa sen để bàn", "category": "Trang trí", "price": 245000, "priceBefore": 290000, "sold": 310, "rating": 5, "images": [], "description": "Dữ liệu mẫu.", "url": "https://shopee.vn/nhungstore_official" },
+    { "id": "mau-4", "name": "Sản phẩm mẫu 4 · Tràng hạt 108 hạt", "category": "Vòng tay", "price": 199000, "sold": 2100, "rating": 4.9, "images": [], "description": "Dữ liệu mẫu.", "url": "https://shopee.vn/nhungstore_official" },
+    { "id": "mau-5", "name": "Sản phẩm mẫu 5 · Túi thơm bình an", "category": "Quà tặng", "price": 49000, "sold": 540, "rating": 4.7, "isNew": true, "images": [], "description": "Dữ liệu mẫu.", "url": "https://shopee.vn/nhungstore_official" },
+    { "id": "mau-6", "name": "Sản phẩm mẫu 6 · Tượng Phật Di Lặc mini", "category": "Trang trí", "price": 320000, "priceBefore": 390000, "sold": 95, "rating": 4.9, "images": [], "description": "Dữ liệu mẫu.", "url": "https://shopee.vn/nhungstore_official" }
+  ]
+}

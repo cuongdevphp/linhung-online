@@ -75,6 +75,10 @@ export const NAP_MATS = [];
 }
 export const NAP_NPC_MATS = [1, 6, 9, 12, 17];       // chiếu có Phật tử ảo đang ngủ trưa sẵn
 
+/* Quầy lưu niệm ở sân sau, phía sau chánh điện, mặt quầy quay về nam (+z, nhìn ra lưng chánh điện). (x, z) là tâm quầy.
+ * Khách đứng trước mặt quầy để xem hàng (điểm tương tác 'shop'); danh mục sản phẩm ở public/shop/products.json. Dựng ở public/js/shop.js. */
+export const SHOP = { x: -12, z: -52 };
+
 /* Bồ đoàn trong chánh điện: 3 hàng x 5 chiếc, cao 0,24 m. Ngồi thiền gần đây sẽ tự ngồi lên bồ đoàn. */
 export const CUSHION_H = 0.24;
 export const CUSHIONS = [];
@@ -121,6 +125,7 @@ export const SPOTS = [
   { type: 'drum', x: DRUM.x, z: DRUM.z, r: 5, text: 'đánh trống' },
   { type: 'mo', x: MO_PLAYER.x, z: MO_PLAYER.z, r: 2.6, text: 'gõ mõ' },
   { type: 'lantern', x: LAKE_SPOT.x, z: LAKE_SPOT.z, r: 4.5, text: 'thả hoa đăng' },
+  { type: 'shop', x: SHOP.x, z: SHOP.z + 4.6, r: 4.2, text: 'xem quầy lưu niệm' },
   { type: 'rest', x: (NAP_ROOM.x1 + NAP_ROOM.x2) / 2, z: (NAP_ROOM.z1 + NAP_ROOM.z2) / 2, r: 7, rect: NAP_ROOM, text: 'nằm nghỉ' },   // spot hình chữ nhật: đứng trong phòng mới hiện nút
   { type: 'sweep', x: SWEEP_SPOT.x, z: SWEEP_SPOT.z, r: SWEEP_SPOT.r, text: WORK_KINDS.sweep.text },
   ...WORK_SEATS.map(s => ({ type: s.kind, x: s.x, z: s.z, r: 1.2, text: WORK_KINDS[s.kind].text })),

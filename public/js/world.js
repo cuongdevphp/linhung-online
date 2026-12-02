@@ -10,6 +10,7 @@ import { buildHall } from './hall.js';
 import { buildKitchen } from './kitchen.js';
 import { buildDining } from './dining.js';
 import { buildRestRoom } from './restroom.js';
+import { buildShop } from './shop.js';
 import { buildPilgrimStairs } from './pilgrim.js';
 import { buildSummit } from './summit.js';
 import { buildCable } from './cable.js';
@@ -307,6 +308,7 @@ export function buildWorld(scene) {
     }
   }
   buildRestRoom(stat, W);
+  buildShop(stat, W);                                    // quầy lưu niệm ở sân sau
 
   buildHall(stat, W);
   buildKitchen(stat, W);

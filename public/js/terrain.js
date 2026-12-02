@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { UP } from '/shared/layout.js';
 import { stairDistance, RAMP_K, START, PLAZA } from '/shared/stairs.js';
 import { clamp, lerp, smoothstep, fbm, rng, softDot } from './util.js';
+import { Q } from './quality.js';
 
 /* Địa hình quanh chùa: núi Sơn Trà ở phía bắc/tây, vách đá xuống biển ở phía nam/đông,
    bề mặt phẳng ở đúng cao độ các sân chùa bên trong "dấu chân" công trình. */
@@ -138,7 +139,7 @@ function buildForest(scene) {
     i++;
   }
   trunks.count = cans.count = i;
-  trunks.castShadow = cans.castShadow = true;
+  trunks.castShadow = cans.castShadow = Q.forestShadow;   // 1.500 cây vẽ thêm một lượt vào bản đồ bóng: tắt ở máy yếu
   trunks.frustumCulled = cans.frustumCulled = false;
   scene.add(trunks, cans);
 

@@ -158,14 +158,21 @@ function collectStatic(o, list) {
   for (const c of o.children) collectStatic(c, list);
 }
 
-/* Gộp mọi mesh tĩnh dưới `root` theo (vật liệu, đổ bóng). Nhóm có userData.dynamic được bỏ qua.
- * `root` phải có biến đổi đơn vị (thường là scene). */
+/* Gộp mọi mesh tĩnh dưới `root` theo (vật liệu, đổ bóng, ô lưới BAKE_CELL m). Nhóm có userData.dynamic được bỏ qua.
+ * Chia theo ô để mỗi khối gộp chỉ phủ một vùng nhỏ: camera và bóng đổ chỉ vẽ những ô trong tầm nhìn
+ * (trước đây cả khuôn viên lẫn sân đỉnh cách 450 m gộp chung một khối nên lúc nào cũng phải vẽ hết).
+ * Vật ở ô nào tính theo tâm hộp bao của nó. `root` phải có biến đổi đơn vị (thường là scene). */
+const BAKE_CELL = 60;      // đo trên máy thật: ô 60 m vẽ ít hơn ô 100 m (ở cổng: 504 so với 679 draw call)
+const _bb = new THREE.Box3(), _bc = new THREE.Vector3();
 export function bake(root) {
   root.updateMatrixWorld(true);
   const list = []; collectStatic(root, list);
   const buckets = new Map();
   for (const o of list) {
-    const key = o.material.uuid + (o.castShadow ? 'c' : 'n') + (o.receiveShadow ? 'r' : 'n');
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    _bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).getCenter(_bc);
+    const cell = Math.floor(_bc.x / BAKE_CELL) + ',' + Math.floor(_bc.z / BAKE_CELL);
+    const key = o.material.uuid + (o.castShadow ? 'c' : 'n') + (o.receiveShadow ? 'r' : 'n') + cell;
     let b = buckets.get(key);
     if (!b) { b = { material: o.material, cast: o.castShadow, receive: o.receiveShadow, geos: [] }; buckets.set(key, b); }
     let g = o.geometry.clone();

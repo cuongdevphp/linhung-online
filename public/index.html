@@ -162,6 +162,29 @@
   </div>
 </div>
 
+<div id="shop" class="modal shop-modal" hidden>
+  <div class="shop" role="dialog" aria-label="Quầy lưu niệm">
+    <header class="sh-head">
+      <div class="sh-logo">🪷</div>
+      <div class="sh-title"><h2 id="shopName">Quầy lưu niệm</h2><p>Quà lành từ chùa Linh Ứng · đặt mua qua Shopee</p></div>
+      <a id="shopAll" class="sh-all" href="https://shopee.vn/nhungstore_official" target="_blank" rel="noopener noreferrer">🛍️ <span>Gian hàng Shopee</span></a>
+      <button id="shopClose" class="or-x" type="button" aria-label="Đóng">✕</button>
+    </header>
+    <div class="sh-tools">
+      <label class="sh-search"><span>🔍</span><input id="shopSearch" type="search" placeholder="Tìm sản phẩm…" autocomplete="off"></label>
+      <select id="shopSort" aria-label="Sắp xếp">
+        <option value="">Nổi bật</option><option value="new">Mới nhất</option><option value="asc">Giá thấp → cao</option><option value="desc">Giá cao → thấp</option><option value="sold">Bán chạy</option>
+      </select>
+    </div>
+    <nav id="shopCats" class="sh-cats"></nav>
+    <div class="sh-body">
+      <div id="shopGrid" class="sh-grid"></div>
+      <div id="shopEmpty" class="sh-empty" hidden></div>
+    </div>
+    <section id="shopDetail" class="sh-detail" hidden aria-live="polite"></section>
+  </div>
+</div>
+
 <script src="/socket.io/socket.io.js"></script>
 <script type="importmap">
 { "imports": {
