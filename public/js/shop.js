@@ -5,7 +5,7 @@ import { M } from './materials.js';
 import { roof, column } from './parts.js';
 import { blockBox, blockCircle } from './collision.js';
 
-/* QUẦY LƯU NIỆM ở sân sau (xem SHOP trong shared/layout.js): nhà mái cong ba gian, mặt quầy quay về nam.
+/* QUẦY LƯU NIỆM cạnh cổng Đường Mây, góc tây bắc sân sau (xem SHOP trong shared/layout.js): nhà mái cong ba gian, mặt quầy quay về nam.
  * Trên quầy và kệ sau bày tràng hạt, hộp nhang, đèn hoa sen, quạt giấy, túi thơm, tượng nhỏ; hai đèn lồng, biển hiệu.
  * Toạ độ cục bộ: gốc ở tâm quầy trên mặt sân trên, +z là phía khách đứng. Danh mục hàng thật mở bằng nút "Xem quầy lưu niệm" (main.js). */
 export function buildShop(parent, W) {

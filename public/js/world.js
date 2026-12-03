@@ -308,7 +308,7 @@ export function buildWorld(scene) {
     }
   }
   buildRestRoom(stat, W);
-  buildShop(stat, W);                                    // quầy lưu niệm ở sân sau
+  buildShop(stat, W);                                    // quầy lưu niệm cạnh cổng Đường Mây
 
   buildHall(stat, W);
   buildKitchen(stat, W);

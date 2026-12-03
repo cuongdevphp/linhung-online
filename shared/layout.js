@@ -75,9 +75,10 @@ export const NAP_MATS = [];
 }
 export const NAP_NPC_MATS = [1, 6, 9, 12, 17];       // chiếu có Phật tử ảo đang ngủ trưa sẵn
 
-/* Quầy lưu niệm ở sân sau, phía sau chánh điện, mặt quầy quay về nam (+z, nhìn ra lưng chánh điện). (x, z) là tâm quầy.
+/* Quầy lưu niệm ở khoảng sân nhỏ góc tây bắc sân sau, ngay cạnh cổng Đường Mây (chân 1.080 bậc, bên trái khi từ cổng Tam Quan vào):
+ * lưng tựa tường sau, mặt quầy quay về nam (+z); phía đông là đầu hồi nhà Tổ, phía nam là đầu bắc tả vu. (x, z) là tâm quầy.
  * Khách đứng trước mặt quầy để xem hàng (điểm tương tác 'shop'); danh mục sản phẩm ở public/shop/products.json. Dựng ở public/js/shop.js. */
-export const SHOP = { x: -12, z: -52 };
+export const SHOP = { x: -31.2, z: -69.9 };
 
 /* Bồ đoàn trong chánh điện: 3 hàng x 5 chiếc, cao 0,24 m. Ngồi thiền gần đây sẽ tự ngồi lên bồ đoàn. */
 export const CUSHION_H = 0.24;
