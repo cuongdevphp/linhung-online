@@ -40,7 +40,7 @@ Mở nhiều tab để thử nhiều người chơi. Thêm `?dev=1` vào địa 
 | Lễ Phật | Bất cứ đâu; lời khấn đổi theo nơi đứng (chánh điện, đài Quán Thế Âm) |
 | Ngồi thiền | Bất cứ đâu; trong chánh điện tự ngồi lên bồ đoàn gần nhất (trong 1,3 m) và quay mặt về bàn thờ. Mỗi lần ngồi được +1 công đức, cách nhau tối thiểu 30 giây. Người chơi khác thấy bạn đang ngồi |
 
-**Quầy lưu niệm** ở góc tây bắc sân sau, ngay cạnh cổng Đường Mây (chân 1.080 bậc, bên trái khi từ cổng Tam Quan vào): đứng trước quầy bấm 🛍️ **Xem quầy lưu niệm** để mở gian hàng
+**Quầy lưu niệm** ở sân dưới, sát chân đại bậc thang, bên trái khi từ cổng Tam Quan đi vào: đứng trước quầy bấm 🛍️ **Xem quầy lưu niệm** để mở gian hàng
 (tìm, lọc theo nhóm, sắp xếp giá, xem chi tiết, nút **Đặt mua trên Shopee**). Danh mục nằm ở `public/shop/products.json`:
 
 ```json

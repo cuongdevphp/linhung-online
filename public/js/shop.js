@@ -1,16 +1,16 @@
 import * as THREE from 'three';
-import { UP, SHOP } from '/shared/layout.js';
+import { SHOP } from '/shared/layout.js';
 import { mesh, box, cyl, sph, textPlate, mat, rng } from './util.js';
 import { M } from './materials.js';
 import { roof, column } from './parts.js';
 import { blockBox, blockCircle } from './collision.js';
 
-/* QUẦY LƯU NIỆM cạnh cổng Đường Mây, góc tây bắc sân sau (xem SHOP trong shared/layout.js): nhà mái cong ba gian, mặt quầy quay về nam.
+/* QUẦY LƯU NIỆM ở sân dưới, sát chân đại bậc thang phía tây (xem SHOP trong shared/layout.js): nhà mái cong ba gian, mặt quầy quay về nam.
  * Trên quầy và kệ sau bày tràng hạt, hộp nhang, đèn hoa sen, quạt giấy, túi thơm, tượng nhỏ; hai đèn lồng, biển hiệu.
- * Toạ độ cục bộ: gốc ở tâm quầy trên mặt sân trên, +z là phía khách đứng. Danh mục hàng thật mở bằng nút "Xem quầy lưu niệm" (main.js). */
+ * Toạ độ cục bộ: gốc ở tâm quầy trên mặt sân (cao độ SHOP.y), +z là phía khách đứng. Danh mục hàng thật mở bằng nút "Xem quầy lưu niệm" (main.js). */
 export function buildShop(parent, W) {
   const R = rng(9090);
-  const g = new THREE.Group(); g.position.set(SHOP.x, UP, SHOP.z); parent.add(g);
+  const g = new THREE.Group(); g.position.set(SHOP.x, SHOP.y, SHOP.z); parent.add(g);
   const bb = (x1, x2, z1, z2) => blockBox(SHOP.x + x1, SHOP.x + x2, SHOP.z + z1, SHOP.z + z2);
   const W2 = 5.2, D2 = 2.6;                                         // nửa bề ngang, nửa chiều sâu nền
 
